@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>배 타 매일</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<style>
+:root{
+  --navy:#0b3d91; --deep:#072a66; --sky:#7ec8f0; --sea:#2f8fd8; --coral:#ff7a3d;
+  --sun:#ffd93d; --sand:#fff1d0; --foam:#ffffff; --ink:#1b2340;
+  --px:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Galmuri11','Galmuri9',monospace,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#bfe6ff 0%,var(--sky) 38%,var(--sea) 100%);
+  min-height:100vh; line-height:1.7; word-break:keep-all;
+}
+img{image-rendering:auto}
+.pixel{image-rendering:pixelated;image-rendering:crisp-edges}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* 픽셀 테두리 */
+.pbox{
+  background:var(--sand); position:relative;
+  box-shadow:
+    0 calc(var(--px)*-1) 0 0 var(--navy), 0 var(--px) 0 0 var(--navy),
+    calc(var(--px)*-1) 0 0 0 var(--navy), var(--px) 0 0 0 var(--navy),
+    0 calc(var(--px)*2) 0 0 rgba(7,42,102,.35);
+}
+.pbtn{
+  font-family:inherit; font-size:15px; cursor:pointer; border:0;
+  padding:10px 18px; color:var(--foam); background:var(--coral);
+  box-shadow:
+    0 -4px 0 0 var(--navy), 0 4px 0 0 var(--navy),
+    -4px 0 0 0 var(--navy), 4px 0 0 0 var(--navy),
+    inset 0 -4px 0 0 #d9552a;
+  transition:transform .08s; text-decoration:none; display:inline-block;
+}
+.pbtn:hover{transform:translateY(-2px)}
+.pbtn:active{transform:translateY(2px)}
+.pbtn.alt{background:var(--navy);box-shadow:0 -4px 0 0 var(--deep),0 4px 0 0 var(--deep),-4px 0 0 0 var(--deep),4px 0 0 0 var(--deep),inset 0 -4px 0 0 var(--deep)}
+
+/* 히어로 */
+.hero{padding:40px 0 30px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:40px;align-items:center}
+.cover{width:100%;display:block}
+.cover-frame{padding:10px}
+.hero h1{
+  font-size:56px; line-height:1.1; color:var(--foam); letter-spacing:4px;
+  text-shadow:4px 0 var(--navy),-4px 0 var(--navy),0 4px var(--navy),0 -4px var(--navy),
+              4px 4px var(--navy),-4px 4px var(--navy),4px -4px var(--navy),-4px -4px var(--navy),
+              8px 8px var(--coral);
+  margin-bottom:14px;
+}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 20px}
+.tag{font-size:13px;background:var(--sun);color:var(--navy);padding:3px 10px;
+  box-shadow:0 -2px 0 0 var(--navy),0 2px 0 0 var(--navy),-2px 0 0 0 var(--navy),2px 0 0 0 var(--navy)}
+.quote{padding:18px 20px;margin-bottom:24px;font-size:16px}
+.quote b{color:var(--coral)}
+.btns{display:flex;gap:16px;flex-wrap:wrap}
+
+section{padding:34px 0}
+.sec-title{
+  display:inline-block;font-size:22px;color:var(--foam);background:var(--navy);
+  padding:6px 16px;margin-bottom:22px;
+  box-shadow:0 -4px 0 0 var(--deep),0 4px 0 0 var(--deep),-4px 0 0 0 var(--deep),4px 0 0 0 var(--deep);
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.card{padding:22px 24px}
+.card h3{font-size:18px;color:var(--navy);margin-bottom:10px}
+.card p{font-size:14px}
+.prof dl{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:14px}
+.prof dt{color:var(--coral)}
+
+/* 도트 노벨 */
+.vn{
+  position:relative; width:100%; max-width:960px; margin:0 auto; aspect-ratio:16/11;
+  overflow:hidden; background:#1a4f8f; user-select:none; cursor:pointer;
+  box-shadow:0 -6px 0 0 var(--navy),0 6px 0 0 var(--navy),-6px 0 0 0 var(--navy),6px 0 0 0 var(--navy),0 14px 0 0 rgba(7,42,102,.35);
+}
+.vn-bg{position:absolute;inset:0;background-size:cover;background-position:center;image-rendering:pixelated;transition:opacity .4s}
+.vn-bg .ph,.sprite .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,.8);font-size:13px;text-align:center}
+.sprite{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:96%;aspect-ratio:832/1216;
+  transition:opacity .25s}
+.sprite img{height:100%;width:100%;object-fit:contain;object-position:bottom;image-rendering:pixelated}
+.sprite .ph{background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 8px,transparent 8px 16px);
+  border:4px dashed rgba(255,255,255,.4);bottom:0;top:auto;height:80%;align-items:center}
+.vn-box{
+  position:absolute;left:3%;right:3%;bottom:4%;min-height:28%;
+  background:rgba(255,241,208,.96);padding:18px 22px 22px;font-size:17px;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy);
+}
+.vn-name{
+  position:absolute;top:-26px;left:14px;background:var(--coral);color:var(--foam);
+  padding:2px 14px;font-size:15px;
+  box-shadow:0 -4px 0 0 var(--navy),0 4px 0 0 var(--navy),-4px 0 0 0 var(--navy),4px 0 0 0 var(--navy);
+}
+.vn-name.hide{display:none}
+.vn-text.nar{color:#4a5576}
+.vn-next{position:absolute;right:16px;bottom:8px;color:var(--navy);animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.vn-layer{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(7,42,102,.55);cursor:default;padding:4%}
+.vn-layer.on{display:flex}
+.map-panel{width:min(92%,640px);padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.map-box{position:relative;width:min(34vw,240px);aspect-ratio:48/64}
+.map-box canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.port{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border:0;cursor:pointer;
+  background:var(--coral);box-shadow:0 0 0 3px var(--navy);animation:pulse 1s steps(2) infinite}
+.port.done{background:var(--sun);animation:none}
+.port:hover{transform:translate(-50%,-50%) scale(1.3)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px var(--navy),0 0 0 7px rgba(255,122,61,.5)}}
+.port-list{display:flex;flex-direction:column;gap:10px}
+.port-list h3{font-size:17px;color:var(--navy)}
+.port-list small{font-size:12px;color:#4a5576;display:block;margin-bottom:4px}
+.port-btn{font-family:inherit;font-size:14px;text-align:left;cursor:pointer;border:0;padding:7px 12px;
+  background:var(--foam);color:var(--ink);
+  box-shadow:0 -3px 0 0 var(--navy),0 3px 0 0 var(--navy),-3px 0 0 0 var(--navy),3px 0 0 0 var(--navy)}
+.port-btn:hover{background:var(--sun)}
+.port-btn .ok{color:var(--coral);float:right}
+
+.catch{width:min(80%,420px);padding:20px;text-align:center}
+.catch h3{color:var(--coral);font-size:20px;margin-bottom:6px}
+.fish-img{width:60%;aspect-ratio:1;margin:6px auto 10px;position:relative;background:#d8efff}
+.fish-img img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.fish-img .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#4a7aa8}
+.catch p{font-size:14px;margin-bottom:14px}
+
+.start{text-align:center;color:var(--foam)}
+.start h3{font-size:34px;margin-bottom:6px;text-shadow:3px 3px 0 var(--navy)}
+.start p{margin-bottom:18px;text-shadow:2px 2px 0 var(--navy)}
+
+/* 도감 */
+.dex{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.dex-card{padding:12px;text-align:center;font-size:13px}
+.dex-card .fish-img{width:100%;margin:0 0 8px}
+.dex-card b{display:block;font-size:15px;color:var(--navy)}
+.dex-card.locked .fish-img img{filter:brightness(0) opacity(.35)}
+.dex-card.locked b{color:#8a93ad}
+.dex-note{font-size:13px;color:var(--foam);margin-top:14px;text-shadow:1px 1px 0 var(--navy)}
+
+footer{padding:40px 0 60px;text-align:center;color:var(--foam);font-size:13px}
+footer .btns{justify-content:center;margin-bottom:18px}
+
+@media (max-width:760px){
+  .hero-grid,.two{grid-template-columns:1fr}
+  .hero h1{font-size:42px}
+  .dex{grid-template-columns:repeat(2,1fr)}
+  .map-panel{grid-template-columns:1fr;justify-items:center}
+  .map-box{width:150px}
+  .vn{aspect-ratio:3/4}
+  .vn-box{font-size:15px}
+}
+
+/* 도감 탭 */
+.dex-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.dex-tabs{display:flex;flex-wrap:wrap;gap:12px}
+.dex-tab{font-family:inherit;font-size:14px;cursor:pointer;border:0;padding:6px 12px;background:var(--sand);color:var(--navy);
+  box-shadow:0 -3px 0 0 var(--navy),0 3px 0 0 var(--navy),-3px 0 0 0 var(--navy),3px 0 0 0 var(--navy)}
+.dex-tab small{color:var(--coral)}
+.dex-tab.on{background:var(--coral);color:var(--foam)}
+.dex-tab.on small{color:var(--sun)}
+.dex-total{color:var(--foam);font-size:16px;text-shadow:2px 2px 0 var(--navy)}
+.tier{display:block;font-size:11px;margin:2px 0}
+.t-c{color:#4a7aa8}.t-n{color:#2f8f6f}.t-r{color:var(--coral)}
+.dex-card.rare{background:linear-gradient(180deg,#fff6c9,var(--sand))}
+.dex-card.locked .fish-img .ph{color:transparent}
+/* ===== 꾸미기 ===== */
+.hero{position:relative;background-size:cover;background-position:center 30%;image-rendering:pixelated;padding:56px 0 70px}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(126,200,240,.15) 0%,rgba(126,200,240,.35) 60%,rgba(126,200,240,.9) 100%)}
+.hero .wrap{position:relative}
+.wave{height:24px;background-repeat:repeat-x;background-size:48px 24px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffffff' d='M0 12h8v-4h8v-4h16v4h8v4h8v12H0z'/%3E%3Cpath fill='%230b3d91' d='M0 12h8v-4h8v-4h16v4h8v4h8v4h-8v-4h-8v-4H16v4H8v4H0z'/%3E%3C/svg%3E")}
+.course{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.port-card{padding:0;cursor:pointer;transition:transform .1s;overflow:visible}
+.port-card:hover{transform:translateY(-4px)}
+.port-thumb{aspect-ratio:16/11;background-size:cover;background-position:center;image-rendering:pixelated;position:relative}
+.port-thumb .fishico{position:absolute;right:-10px;bottom:-18px;width:56%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;
+  filter:drop-shadow(2px 2px 0 rgba(7,42,102,.6))}
+.port-info{padding:14px 12px 12px;font-size:13px}
+.port-info b{display:block;font-size:15px;color:var(--navy)}
+.port-info span{color:var(--coral)}
+.prof-wrap{display:grid;grid-template-columns:1fr 190px;gap:10px;align-items:end}
+.prof-sprite{position:relative;cursor:pointer;margin:40px -14px -22px 0}
+.prof-sprite img{width:100%;display:block;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(7,42,102,.35))}
+.bubble{position:absolute;bottom:100%;left:0;right:0;margin-bottom:6px;background:var(--foam);font-size:12px;padding:8px 10px;z-index:2;
+  box-shadow:0 -3px 0 0 var(--navy),0 3px 0 0 var(--navy),-3px 0 0 0 var(--navy),3px 0 0 0 var(--navy)}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-11px;width:8px;height:8px;background:var(--foam);
+  box-shadow:0 3px 0 0 var(--navy),3px 0 0 0 var(--navy),-3px 0 0 0 var(--navy)}
+.tap{font-size:11px;color:#4a5576;text-align:right;margin-top:4px;position:relative;z-index:3;text-shadow:0 0 3px var(--sand),0 0 3px var(--sand)}
+footer{position:relative;background-size:cover;background-position:center;image-rendering:pixelated;margin-top:30px}
+footer::before{content:'';position:absolute;inset:0;background:rgba(20,14,10,.55)}
+footer>*{position:relative}
+@media (max-width:760px){
+  .course{grid-template-columns:repeat(2,1fr)}
+  .prof-wrap{grid-template-columns:1fr 120px}
+  .bubble{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="wrap hero-grid">
+    <div class="pbox cover-frame">
+      <img class="cover" id="cover" alt="배 타 매일 표지">
+    </div>
+    <div>
+      <h1>배 타 매일</h1>
+      <div class="tags">
+        <span class="tag">#19금</span><span class="tag">#선장누나</span>
+        <span class="tag">#낚시</span><span class="tag">#전국항구일주</span><span class="tag">#동네누나</span>
+      </div>
+      <div class="pbox quote">
+        "사람 더 쓰자고? <b>돈이 없잖아, 임마.</b><br>네가 두 사람 몫 해."
+      </div>
+      <div class="btns">
+        <a class="pbtn" id="crackBtn" href="#" target="_blank" rel="noopener">이야기 시작하기</a>
+        <a class="pbtn alt" href="#novel">도트 노벨 플레이</a>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="wave"></div>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec-title">매일호에 어서 와</h2>
+    <div class="two">
+      <div class="pbox card">
+        <h3>낡은 낚싯배, 매일호</h3>
+        <p>같은 바닷가 동네에서 자란 누나와 동생이 낡은 낚싯배 한 척으로 전국 항구를 돈다. 선실 하나, 좁은 침상 하나, 기름값 영수증 한 뭉치.</p>
+        <p style="margin-top:10px">동해에선 집어등 켜고 오징어를, 서해에선 노을 아래 주꾸미를, 남해에선 은빛 갈치를. 잡은 고기는 항구 시장에 팔아 기름을 넣고, 남는 시간엔…… 뭐, 배 위에서 할 일은 많다.</p>
+      </div>
+      <div class="pbox card prof">
+        <div class="prof-wrap">
+        <div>
+        <h3>선장 · <span id="heroineName"></span></h3>
+        <dl>
+          <dt>나이</dt><dd>29세</dd>
+          <dt>직업</dt><dd>매일호 선장 (면허 보유자)</dd>
+          <dt>성격</dt><dd>털털하고 거침없는 뱃사람. 바다 위에선 선장 말이 법이고, 물때와 날씨를 읽을 땐 눈빛이 달라진다.</dd>
+          <dt>좋아하는 것</dt><dd>갓 잡은 회, 물때 딱 맞는 날, 시끌벅적한 항구 시장</dd>
+          <dt>싫어하는 것</dt><dd>기름값 영수증, 텅 빈 쿨러, 태풍 예보</dd>
+        </dl>
+        </div>
+        <div>
+          <div class="prof-sprite" id="profSprite" title="눌러 보세요"><div class="bubble" id="bubble"></div></div>
+          <div class="tap">▲ 눌러 보기</div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec-title">이번 항해 코스</h2>
+    <div class="course" id="course"></div>
+  </div>
+</section>
+
+<section id="novel">
+  <div class="wrap">
+    <h2 class="sec-title">도트 노벨 · 오늘의 항로</h2>
+    <div class="vn" id="vn">
+      <div class="vn-bg" id="vnBg"></div>
+      <div class="sprite" id="sprite"></div>
+      <div class="vn-box" id="vnBox" style="visibility:hidden">
+        <div class="vn-name" id="vnName"></div>
+        <div class="vn-text" id="vnText"></div>
+        <div class="vn-next" id="vnNext">▼</div>
+      </div>
+
+      <div class="vn-layer on" id="layerStart">
+        <div class="start">
+          <h3>배 타 매일</h3>
+          <p>새벽 다섯 시, 매일호가 출항합니다</p>
+          <button class="pbtn" id="startBtn">출항하기</button>
+        </div>
+      </div>
+
+      <div class="vn-layer" id="layerMap">
+        <div class="pbox map-panel">
+          <div class="map-box" id="mapBox"><canvas id="mapCanvas" width="48" height="64"></canvas></div>
+          <div class="port-list" id="portList">
+            <h3>어디로 갈래?</h3>
+            <small>기름 넣을 돈은 딱 한 군데 몫이다.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="vn-layer" id="layerCatch">
+        <div class="pbox catch">
+          <h3 id="catchTitle"></h3>
+          <div class="fish-img" id="catchImg"></div>
+          <p id="catchText"></p>
+          <button class="pbtn" id="catchBtn">다른 항구로</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec-title">매일호 조과 도감</h2>
+    <div class="dex-head"><div class="dex-tabs" id="dexTabs"></div><div class="dex-total" id="dexTotal"></div></div>
+    <div class="dex" id="dex"></div>
+    <p class="dex-note">도트 노벨에서 항구를 돌면 무엇이 잡힐지 모릅니다. 항구마다 10종, 모두 50종. 같은 항구도 다시 갈 수 있어요.</p>
+  </div>
+</section>
+
+<div class="wave"></div>
+<footer id="foot">
+  <div class="btns">
+    <a class="pbtn" id="crackBtn2" href="#" target="_blank" rel="noopener">이야기 시작하기</a>
+    <a class="pbtn alt" id="galleryBtn" href="#" target="_blank" rel="noopener">이미지 갤러리</a>
+  </div>
+  <p>배 타 매일 · 매일호 선원 모집 안 함 (돈이 없음)</p>
+</footer>
+
+<script>
+/* ===== 설정: 여기만 고치면 됩니다 ===== */
+const CONFIG = {
+  heroine: '도여울',
+  crackUrl: '#',          // 크랙 스토리 주소
+  galleryUrl: '#',        // 이미지 갤러리 주소
+  imgBase: 'images/배타매일/',  // 깃허브 저장소 기준 이미지 폴더
+  ext: '.webp'
+};
+
+/* 이미지 이름 (작업표 파일명과 같음) */
+const BG = {
+  deck:'배경_매일호갑판', cabin:'배경_선실',
+  jumunjin:'배경_주문진', taean:'배경_태안', yeosu:'배경_여수', tongyeong:'배경_통영', jeju:'배경_제주'
+};
+const SPRITE = {
+  base:'도트_기본', smile:'도트_웃음', tease:'도트_장난', annoyed:'도트_짜증', surprised:'도트_놀람', shy:'도트_부끄러움'
+};
+const BG_COLOR = {
+  deck:'linear-gradient(180deg,#9ad8ff,#ffe7b0 60%,#e8e2d6)',
+  cabin:'linear-gradient(180deg,#2b2a44,#5a4a3a)',
+  jumunjin:'linear-gradient(180deg,#0b1d3a,#123a6b 60%,#ffe680)',
+  taean:'linear-gradient(180deg,#ff9a5a,#ffcf7a 50%,#7a6a5a)',
+  yeosu:'linear-gradient(180deg,#130f3a,#3a2a7a 60%,#ffb347)',
+  tongyeong:'linear-gradient(180deg,#8fd6ff,#58b4e8 55%,#2f8f6f)',
+  jeju:'linear-gradient(180deg,#9fb0c4,#4f6f8f 60%,#e8f0f8)'
+};
+
+/* 항구와 물고기 (등급 c=흔함, n=보통, r=희귀) */
+const PORTS = [
+  {id:'jumunjin', name:'동해 · 주문진', lon:128.82, lat:37.89, rep:'오징어'},
+  {id:'taean', name:'서해 · 태안', lon:126.30, lat:36.75, rep:'주꾸미'},
+  {id:'yeosu', name:'남해 · 여수', lon:127.66, lat:34.74, rep:'갈치'},
+  {id:'tongyeong', name:'남해 · 통영', lon:128.43, lat:34.85, rep:'참돔'},
+  {id:'jeju', name:'제주 · 모슬포', lon:126.25, lat:33.22, rep:'대방어'}
+];
+const FISH = {
+ "jumunjin": [
+  {
+   "name": "오징어",
+   "img": "물고기_오징어",
+   "tier": "c",
+   "season": "여름~가을",
+   "note": "갓 잡은 건 투명해. 썰어서 초장 찍으면 끝이지."
+  },
+  {
+   "name": "참가자미",
+   "img": "물고기_참가자미",
+   "tier": "c",
+   "season": "봄",
+   "note": "납작하다고 무시하지 마라. 뼈째 세꼬시로 썰면 고소해."
+  },
+  {
+   "name": "도루묵",
+   "img": "물고기_도루묵",
+   "tier": "c",
+   "season": "겨울",
+   "note": "알 꽉 찬 도루묵 구이, 이거 먹으려고 겨울에 동해 오는 거야."
+  },
+  {
+   "name": "노래미",
+   "img": "물고기_노래미",
+   "tier": "c",
+   "season": "봄",
+   "note": "바위틈에 숨어 사는 놈. 미끼만 던지면 덥석 무는 순진한 애야."
+  },
+  {
+   "name": "임연수어",
+   "img": "물고기_임연수어",
+   "tier": "n",
+   "season": "겨울",
+   "note": "껍질이 진짜야. 껍질 쌈 먹다 재산 날린다는 말도 있다니까."
+  },
+  {
+   "name": "열기",
+   "img": "물고기_열기",
+   "tier": "n",
+   "season": "겨울",
+   "note": "빨간 볼락이라 불볼락. 한 줄에 줄줄이 올라오면 그날은 잔치지."
+  },
+  {
+   "name": "청어",
+   "img": "물고기_청어",
+   "tier": "n",
+   "season": "겨울",
+   "note": "말리면 과메기. 바닷바람에 말리는 냄새가 동해 겨울 냄새야."
+  },
+  {
+   "name": "황어",
+   "img": "물고기_황어",
+   "tier": "n",
+   "season": "봄",
+   "note": "봄 되면 강으로 올라가는 놈인데, 주황 줄무늬 생기면 한창때야."
+  },
+  {
+   "name": "대구",
+   "img": "물고기_대구",
+   "tier": "r",
+   "season": "겨울",
+   "note": "입 큰 거 봐라. 탕 끓이면 국물이 끝내줘. 오늘 저녁은 대구탕이다."
+  },
+  {
+   "name": "대문어",
+   "img": "물고기_대문어",
+   "tier": "r",
+   "season": "겨울",
+   "note": "이 다리 굵기 봐…… 혼자 못 올려, 같이 당겨!"
+  }
+ ],
+ "taean": [
+  {
+   "name": "주꾸미",
+   "img": "물고기_주꾸미",
+   "tier": "c",
+   "season": "봄·가을",
+   "note": "봄 주꾸미는 머리에 알이 꽉 차. 라면에 넣으면 기가 막혀."
+  },
+  {
+   "name": "망둥어",
+   "img": "물고기_망둥어",
+   "tier": "c",
+   "season": "가을",
+   "note": "눈 튀어나온 거 봐. 망둥어가 뛰니까 꼴뚜기도 뛴다더니."
+  },
+  {
+   "name": "우럭",
+   "img": "물고기_우럭",
+   "tier": "c",
+   "season": "사계절",
+   "note": "서해 하면 우럭이지. 매운탕 거리로 이만한 게 없어."
+  },
+  {
+   "name": "숭어",
+   "img": "물고기_숭어",
+   "tier": "c",
+   "season": "겨울",
+   "note": "물 위로 펄쩍펄쩍 뛰는 거 봤냐? 성격 급한 거 너랑 똑같아."
+  },
+  {
+   "name": "붕장어",
+   "img": "물고기_붕장어",
+   "tier": "n",
+   "season": "여름",
+   "note": "미끌미끌하니까 꽉 잡아. 놓치면 갑판에서 뱀처럼 기어 다닌다."
+  },
+  {
+   "name": "갑오징어",
+   "img": "물고기_갑오징어",
+   "tier": "n",
+   "season": "봄",
+   "note": "먹물 조심! 얘는 오징어보다 먹물을 더 많이 쏴."
+  },
+  {
+   "name": "광어",
+   "img": "물고기_광어",
+   "tier": "n",
+   "season": "겨울",
+   "note": "눈이 왼쪽에 몰려 있으면 광어, 오른쪽이면 가자미. 외워 둬."
+  },
+  {
+   "name": "농어",
+   "img": "물고기_농어",
+   "tier": "n",
+   "season": "여름",
+   "note": "여름 농어는 보약이래. 바늘 털려고 대가리 흔드는 힘이 장난 아니지."
+  },
+  {
+   "name": "간재미",
+   "img": "물고기_간재미",
+   "tier": "r",
+   "season": "봄",
+   "note": "가오리 친척이야. 꼬리 조심하고, 무침 해 먹으면 새콤하니 끝내줘."
+  },
+  {
+   "name": "민어",
+   "img": "물고기_민어",
+   "tier": "r",
+   "season": "여름",
+   "note": "복날엔 민어라고, 옛날 양반들이 먹던 고기야. 이거면 한 달 기름값 나와."
+  }
+ ],
+ "yeosu": [
+  {
+   "name": "갈치",
+   "img": "물고기_갈치",
+   "tier": "c",
+   "season": "여름~가을",
+   "note": "갈치는 서서 헤엄쳐. 은빛 살아 있을 때가 제일 맛있어."
+  },
+  {
+   "name": "볼락",
+   "img": "물고기_볼락",
+   "tier": "c",
+   "season": "봄",
+   "note": "밤에 불빛 근처에 모이는 놈이야. 조림 하면 밥도둑이지."
+  },
+  {
+   "name": "전갱이",
+   "img": "물고기_전갱이",
+   "tier": "c",
+   "season": "여름",
+   "note": "옆구리 딱딱한 비늘 줄 보여? 그거 떼고 회 뜨면 돼."
+  },
+  {
+   "name": "학꽁치",
+   "img": "물고기_학꽁치",
+   "tier": "c",
+   "season": "가을·겨울",
+   "note": "주둥이 끝 빨간 거 봐라. 꼭 립스틱 바른 것 같지 않냐?"
+  },
+  {
+   "name": "쏨뱅이",
+   "img": "물고기_쏨뱅이",
+   "tier": "n",
+   "season": "겨울",
+   "note": "가시에 독 있어, 맨손으로 잡지 마! ……탕은 맛있다."
+  },
+  {
+   "name": "삼치",
+   "img": "물고기_삼치",
+   "tier": "n",
+   "season": "가을",
+   "note": "이빨에 줄 끊어 먹는 놈이야. 구이로 먹으면 살이 부드러워."
+  },
+  {
+   "name": "서대",
+   "img": "물고기_서대",
+   "tier": "n",
+   "season": "여름",
+   "note": "혀처럼 생겨서 서대야. 여수 사람들은 서대회 무침 없으면 서운해해."
+  },
+  {
+   "name": "보리멸",
+   "img": "물고기_보리멸",
+   "tier": "n",
+   "season": "여름",
+   "note": "모래 바닥에 사는 날씬한 놈. 튀김 하면 한 접시 금방이야."
+  },
+  {
+   "name": "감성돔",
+   "img": "물고기_감성돔",
+   "tier": "r",
+   "season": "가을~겨울",
+   "note": "바다의 흑기사라고. 낚시꾼들이 평생 노리는 놈이야. 오늘 운 좋다!"
+  },
+  {
+   "name": "갯장어",
+   "img": "물고기_갯장어",
+   "tier": "r",
+   "season": "여름",
+   "note": "이빨 봐, 물리면 끝장이야. 여수 여름엔 하모 샤브샤브지."
+  }
+ ],
+ "tongyeong": [
+  {
+   "name": "쥐치",
+   "img": "물고기_쥐치",
+   "tier": "c",
+   "season": "여름",
+   "note": "껍질 벗기면 하얀 살이 나와. 말리면 쥐포 되는 거, 알지?"
+  },
+  {
+   "name": "고등어",
+   "img": "물고기_고등어",
+   "tier": "c",
+   "season": "가을",
+   "note": "등 무늬 예쁘지? 성격 급해서 잡자마자 손질해야 돼."
+  },
+  {
+   "name": "도다리",
+   "img": "물고기_도다리",
+   "tier": "c",
+   "season": "봄",
+   "note": "봄 통영은 도다리쑥국이야. 이거 먹어야 봄이 온 거지."
+  },
+  {
+   "name": "전어",
+   "img": "물고기_전어",
+   "tier": "c",
+   "season": "가을",
+   "note": "가을 전어 굽는 냄새에 집 나간 며느리도 돌아온다잖아."
+  },
+  {
+   "name": "창꼬치",
+   "img": "물고기_창꼬치",
+   "tier": "n",
+   "season": "가을",
+   "note": "바다 늑대 같은 놈. 이빨이 장난 아니니까 입 쪽은 건드리지 마."
+  },
+  {
+   "name": "용치놀래기",
+   "img": "물고기_용치놀래기",
+   "tier": "n",
+   "season": "여름",
+   "note": "색깔 화려한 거 봐라, 열대어 같지? 미끼 도둑이긴 해."
+  },
+  {
+   "name": "성대",
+   "img": "물고기_성대",
+   "tier": "n",
+   "season": "겨울",
+   "note": "날개 같은 지느러미 펴는 거 봐! 바닥을 걸어 다니는 고기야."
+  },
+  {
+   "name": "참복",
+   "img": "물고기_참복",
+   "tier": "n",
+   "season": "겨울",
+   "note": "독 있으니까 손질은 면허 있는 사람이 해야 돼. 복국은 사 먹자."
+  },
+  {
+   "name": "참돔",
+   "img": "물고기_참돔",
+   "tier": "r",
+   "season": "봄",
+   "note": "이 한 마리면 기름값이 나와. 오늘은 선장님이 쏜다."
+  },
+  {
+   "name": "붉바리",
+   "img": "물고기_붉바리",
+   "tier": "r",
+   "season": "여름",
+   "note": "이거 진짜 귀한 놈이야…… 시장 가면 부르는 게 값이라고."
+  }
+ ],
+ "jeju": [
+  {
+   "name": "자리돔",
+   "img": "물고기_자리돔",
+   "tier": "c",
+   "season": "여름",
+   "note": "제주 사람들은 자리물회 없으면 여름을 못 나. 뼈째 먹는 거야."
+  },
+  {
+   "name": "한치",
+   "img": "물고기_한치",
+   "tier": "c",
+   "season": "여름",
+   "note": "오징어보다 다리가 짧아서 한치. 밤에 집어등 켜면 줄줄이 올라와."
+  },
+  {
+   "name": "무늬오징어",
+   "img": "물고기_무늬오징어",
+   "tier": "c",
+   "season": "가을",
+   "note": "지느러미가 몸통 끝까지 이어져 있지? 오징어 중에 제일 달아."
+  },
+  {
+   "name": "황놀래기",
+   "img": "물고기_황놀래기",
+   "tier": "c",
+   "season": "사계절",
+   "note": "노란 게 귀엽긴 한데, 미끼만 쏙쏙 빼먹는 얄미운 놈이야."
+  },
+  {
+   "name": "벵에돔",
+   "img": "물고기_벵에돔",
+   "tier": "n",
+   "season": "겨울",
+   "note": "입이 작아서 입질이 예민해. 손맛은 제주 최고지."
+  },
+  {
+   "name": "독가시치",
+   "img": "물고기_독가시치",
+   "tier": "n",
+   "season": "여름",
+   "note": "등지느러미 가시에 독 있어. 찔리면 하루 종일 욱신거린다?"
+  },
+  {
+   "name": "부시리",
+   "img": "물고기_부시리",
+   "tier": "n",
+   "season": "여름",
+   "note": "방어랑 닮았는데 더 날렵해. 한번 차고 나가면 줄이 쭉쭉 풀려."
+  },
+  {
+   "name": "옥돔",
+   "img": "물고기_옥돔",
+   "tier": "n",
+   "season": "겨울",
+   "note": "말려서 구우면 살이 쫀득해. 선물용으로도 최고야."
+  },
+  {
+   "name": "대방어",
+   "img": "물고기_방어",
+   "tier": "r",
+   "season": "겨울",
+   "note": "겨울 대방어는 기름이 꽉 찼어. 이거 한 마리면 일주일은 웃는다."
+  },
+  {
+   "name": "다금바리",
+   "img": "물고기_다금바리",
+   "tier": "r",
+   "season": "겨울",
+   "note": "전설의 다금바리…… 이거 진짜야? 사진 찍어, 빨리!"
+  }
+ ]
+};
+const JUNK = [{"name": "장화", "img": "꽝_장화", "note": "……장화? 그것도 한 짝? 이걸로 기름값 하라고?"}, {"name": "깡통", "img": "꽝_깡통", "note": "깡통이네. 바다에 이런 거 버린 놈, 잡히기만 해 봐."}];
+const WEIGHT = {c:14, n:7, r:3}, JUNK_WEIGHT = 5;   // 흔함 14%×4, 보통 7%×4, 희귀 3%×2, 꽝 5%×2 = 100
+const TIER_NAME = {c:'흔함', n:'보통', r:'희귀 ★'};
+const TOTAL_FISH = Object.values(FISH).reduce((a,l) => a + l.length, 0);
+
+/* 대사: [표정, 대사]  표정이 null이면 나레이션 */
+const H = () => CONFIG.heroine;
+const SCRIPTS = {
+  intro:{bg:'deck', lines:[
+    [null,'새벽 다섯 시. 낡은 낚싯배 매일호의 갑판 위로 비린 바닷바람이 훅 끼친다.'],
+    ['base','야, 일어났냐? 물때 놓친다, 빨리빨리.'],
+    ['annoyed','사람 더 쓰자고? ……돈이 없잖아, 임마. 네가 두 사람 몫 해.'],
+    ['tease','어젯밤엔 그렇게 쌩쌩하더니, 아침엔 왜 이렇게 굼떠?'],
+    ['smile','자, 이번엔 어디로 갈래? 기름 넣을 돈은 딱 한 군데 몫이다.']
+  ]},
+  jumunjin:{bg:'jumunjin', lines:[
+    [null,'주문진 앞바다. 해가 지자 매일호 뱃전에 집어등이 하나둘 켜진다.'],
+    ['base','오징어는 불 보고 몰려와. 너도 좀 배워라, 불 켜 주면 알아서 오는 거.'],
+    ['surprised','어, 어! 왔다 왔다, 줄 감아! 먹물 조심하고!'],
+    ['tease','……얼굴에 다 맞았네. 푸흣, 씻겨 줄까? 선실 가서.']
+  ]},
+  taean:{bg:'taean', lines:[
+    [null,'태안 앞바다. 서해 노을이 갯벌을 주황빛으로 물들이는 시간이다.'],
+    ['smile','주꾸미는 소라 껍데기를 좋아해. 집인 줄 알고 쏙 들어가거든.'],
+    ['tease','좁은 데 들어가는 거 좋아하는 놈들이라니까. 누구랑 비슷하지 않냐?'],
+    ['shy','……아, 아니 그냥 한 말이야. 줄이나 당겨.']
+  ]},
+  yeosu:{bg:'yeosu', lines:[
+    [null,'여수 밤바다. 항구 불빛이 물 위로 길게 번져 흔들린다.'],
+    ['base','갈치는 서서 헤엄쳐. 은빛 칼처럼 몸을 딱 세우고.'],
+    ['annoyed','이빨 조심해. 저번에 손가락 물려 놓고 징징댄 거 기억하지?'],
+    ['smile','오늘 조과 좋으면 시장 가서 팔고, 남는 돈으로 회 한 접시 하자.']
+  ]},
+  tongyeong:{bg:'tongyeong', lines:[
+    [null,'통영. 크고 작은 섬 사이로 바다가 호수처럼 잔잔하다.'],
+    ['base','참돔은 귀하신 몸이야. 한 마리면 기름값이 나온다고.'],
+    ['surprised','잠깐, 이 손맛…… 크다. 진짜 크다! 놓치면 너 오늘 바다에 던진다!'],
+    ['smile','봤냐? 이게 선장 실력이다. 오늘 밤엔 선장님이 상 줄게.']
+  ]},
+  jeju:{bg:'jeju', lines:[
+    [null,'제주 모슬포. 겨울 바닷바람이 배를 들었다 놨다 한다.'],
+    ['base','겨울 방어는 기름이 꽉 찼어. 대방어 한 마리면 일주일은 웃는다.'],
+    ['annoyed','배 흔들린다고 나한테 매달리지 마, 임마. ……매달리려면 이따 선실에서 매달리든가.'],
+    ['shy','뭘 그렇게 봐. 추우니까 하는 소리야, 추우니까.']
+  ]},
+  ending:{bg:'cabin', lines:[
+    [null,'밤. 매일호 선실의 작은 전등 아래로 파도 소리가 낮게 깔린다.'],
+    ['smile','전국 다 돌았네. 기름값 영수증도 한 뭉치고.'],
+    ['tease','그럼 이제 뭐 하냐고? 뭘 물어. 내일도 배 타야지.'],
+    ['smile','……매일.']
+  ]},
+  complete:{bg:'deck', lines:[
+    [null,'매일호 조과 노트의 마지막 칸이 채워졌다.'],
+    ['surprised','잠깐…… 이걸로 오십 종 전부야? 진짜로?'],
+    ['smile','푸하하! 우리 둘이서 해낸 거다. 사람 더 안 쓰길 잘했지?'],
+    ['tease','상으로 뭐 줄까. ……뭐, 오늘 밤에 알려 줄게.']
+  ]}
+};
+
+/* ===== 이미지 로더 (없으면 자리표시) ===== */
+const url = n => encodeURI(CONFIG.imgBase + n + CONFIG.ext);
+function tryLoad(name, ok, fail){
+  const im = new Image();
+  im.onload = () => ok(im.src);
+  im.onerror = fail;
+  im.src = url(name);
+}
+function fillImg(box, name, label){
+  box.innerHTML = '';
+  tryLoad(name, src => {
+    const im = document.createElement('img'); im.src = src; im.alt = label || name; box.appendChild(im);
+  }, () => {
+    const d = document.createElement('div'); d.className = 'ph'; d.textContent = name; box.appendChild(d);
+  });
+}
+
+/* ===== 저장 (도감) ===== */
+let store = {caught:[], visited:[], ending:false, complete:false};
+try { store = Object.assign(store, JSON.parse(localStorage.getItem('baetamaeil_dex2') || '{}')); } catch(e){}
+const caught = store.caught, visited = store.visited;
+function save(){ try { localStorage.setItem('baetamaeil_dex2', JSON.stringify(store)); } catch(e){} }
+const portCount = id => FISH[id].filter(f => caught.includes(f.name)).length;
+
+/* ===== 기본 세팅 ===== */
+document.getElementById('heroineName').textContent = CONFIG.heroine;
+['crackBtn','crackBtn2'].forEach(id => document.getElementById(id).href = CONFIG.crackUrl);
+document.getElementById('galleryBtn').href = CONFIG.galleryUrl;
+const cover = document.getElementById('cover');
+cover.src = url('표지');
+
+/* ===== 도트 노벨 ===== */
+const $ = id => document.getElementById(id);
+const vnBg = $('vnBg'), sprite = $('sprite'), vnName = $('vnName'), vnText = $('vnText'), vnNext = $('vnNext');
+let cur = null, idx = 0, typing = false, timer = null, full = '', afterScript = null, inLayer = true;
+
+function setBg(key){
+  vnBg.style.backgroundImage = BG_COLOR[key];
+  vnBg.innerHTML = '';
+  tryLoad(BG[key], src => { vnBg.style.backgroundImage = `url("${src}")`; },
+    () => { const d = document.createElement('div'); d.className = 'ph'; d.textContent = BG[key]; vnBg.appendChild(d); });
+}
+let lastFace = null;
+function setFace(face){
+  if (!face){ sprite.style.opacity = .55; return; }
+  sprite.style.opacity = 1;
+  if (face === lastFace) return;
+  lastFace = face;
+  fillImg(sprite, SPRITE[face], CONFIG.heroine);
+}
+function type(text){
+  full = text; vnText.textContent = ''; typing = true; vnNext.style.visibility = 'hidden';
+  let i = 0; clearInterval(timer);
+  timer = setInterval(() => {
+    vnText.textContent = full.slice(0, ++i);
+    if (i >= full.length){ clearInterval(timer); typing = false; vnNext.style.visibility = 'visible'; }
+  }, 32);
+}
+function showLine(){
+  const [face, text] = cur.lines[idx];
+  if (face){ vnName.textContent = H(); vnName.classList.remove('hide'); vnText.classList.remove('nar'); type(`"${text}"`); }
+  else { vnName.classList.add('hide'); vnText.classList.add('nar'); type(text); }
+  setFace(face);
+}
+function play(key, done){
+  cur = SCRIPTS[key]; idx = 0; afterScript = done; $('vnBox').style.visibility = 'visible';
+  setBg(cur.bg); hideLayers(); showLine();
+}
+function advance(){
+  if (inLayer || !cur) return;
+  if (typing){ clearInterval(timer); vnText.textContent = full; typing = false; vnNext.style.visibility = 'visible'; return; }
+  idx++;
+  if (idx < cur.lines.length) showLine();
+  else if (afterScript) afterScript();
+}
+function hideLayers(){ ['layerStart','layerMap','layerCatch'].forEach(id => $(id).classList.remove('on')); inLayer = false; }
+function showLayer(id){ hideLayers(); $(id).classList.add('on'); inLayer = true; }
+
+$('vn').addEventListener('click', e => { if (!e.target.closest('.vn-layer')) advance(); });
+document.addEventListener('keydown', e => {
+  if ((e.key === ' ' || e.key === 'Enter') && isVnVisible()){ e.preventDefault(); advance(); }
+});
+function isVnVisible(){ const r = $('vn').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }
+
+$('startBtn').onclick = () => play('intro', openMap);
+
+/* 지도 */
+const LON0 = 124.8, LON1 = 130.2, LAT0 = 33.0, LAT1 = 38.8;
+const MW = 48, MH = 64;
+const toXY = (lon, lat) => [ (lon - LON0) / (LON1 - LON0) * MW, (LAT1 - lat) / (LAT1 - LAT0) * MH ];
+const KOREA = [[126.1,37.75],[126.7,37.95],[127.2,38.3],[128.3,38.62],[128.6,38.2],[129.0,37.7],[129.4,37.0],
+  [129.45,36.4],[129.55,36.0],[129.4,35.5],[129.2,35.2],[129.0,35.05],[128.6,34.85],[128.4,34.75],[127.8,34.7],
+  [127.5,34.55],[127.0,34.5],[126.6,34.3],[126.3,34.45],[126.3,34.8],[126.4,35.1],[126.5,35.6],[126.7,36.0],
+  [126.5,36.4],[126.2,36.7],[126.3,37.0],[126.7,37.2],[126.6,37.5]];
+function drawMap(){
+  const c = $('mapCanvas'), g = c.getContext('2d');
+  g.fillStyle = '#2f8fd8'; g.fillRect(0,0,MW,MH);
+  g.fillStyle = '#000';
+  g.beginPath(); KOREA.forEach(([lo,la],i) => { const [x,y] = toXY(lo,la); i ? g.lineTo(x,y) : g.moveTo(x,y); }); g.closePath(); g.fill();
+  const [jx,jy] = toXY(126.55,33.38); g.beginPath(); g.ellipse(jx,jy,4,2,0,0,Math.PI*2); g.fill();
+  // 픽셀화: 땅/바다 이진화 후 외곽선
+  const d = g.getImageData(0,0,MW,MH), p = d.data, land = [];
+  for (let i = 0; i < MW*MH; i++) land[i] = p[i*4+2] < 100;
+  const at = (x,y) => x>=0 && y>=0 && x<MW && y<MH && land[y*MW+x];
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
+    const i = (y*MW+x)*4; let col;
+    if (at(x,y)) col = (!at(x-1,y)||!at(x+1,y)||!at(x,y-1)||!at(x,y+1)) ? [11,61,145] : [255,241,208];
+    else col = ((x*7 + y*3) % 11 === 0 && y % 4 === 0) ? [126,200,240] : [47,143,216];
+    p[i]=col[0]; p[i+1]=col[1]; p[i+2]=col[2]; p[i+3]=255;
+  }
+  g.putImageData(d,0,0);
+}
+function buildPorts(){
+  const box = $('mapBox'), list = $('portList');
+  box.querySelectorAll('.port').forEach(n => n.remove());
+  list.querySelectorAll('.port-btn').forEach(n => n.remove());
+  PORTS.forEach(pt => {
+    const [x,y] = toXY(pt.lon, pt.lat), done = visited.includes(pt.id);
+    const dot = document.createElement('button');
+    dot.className = 'port' + (done ? ' done' : ''); dot.title = pt.name;
+    dot.style.left = (x/MW*100) + '%'; dot.style.top = (y/MH*100) + '%';
+    dot.onclick = () => goPort(pt);
+    box.appendChild(dot);
+    const b = document.createElement('button');
+    b.className = 'port-btn';
+    b.innerHTML = `${pt.name} <span class="ok">${portCount(pt.id)}/${FISH[pt.id].length}</span>`;
+    b.onclick = () => goPort(pt);
+    list.appendChild(b);
+  });
+}
+function openMap(){ buildPorts(); showLayer('layerMap'); }
+function roll(pt){
+  let r = Math.random() * 100;
+  for (const f of FISH[pt.id]){ r -= WEIGHT[f.tier]; if (r < 0) return {fish:f}; }
+  return {junk: JUNK[Math.floor(Math.random() * JUNK.length)]};
+}
+function goPort(pt){
+  play(pt.id, () => {
+    const res = roll(pt);
+    if (!visited.includes(pt.id)){ visited.push(pt.id); save(); }
+    let extra = null;
+    if (res.junk) extra = [['annoyed', res.junk.note]];
+    else if (res.fish.tier === 'r') extra = [['surprised','잠깐, 이 무게…… 대박이다! 꽉 잡아, 놓치면 죽는다!']];
+    if (extra){ SCRIPTS._extra = {bg: pt.id, lines: extra}; play('_extra', () => showCatch(pt, res)); }
+    else showCatch(pt, res);
+  });
+}
+function showCatch(pt, res){
+  const box = $('catchImg');
+  if (res.junk){
+    $('catchTitle').textContent = `꽝 · ${res.junk.name}`;
+    fillImg(box, res.junk.img, res.junk.name);
+    $('catchText').textContent = '도감에는 안 들어갑니다. 다시 던져 보자.';
+  } else {
+    const f = res.fish, isNew = !caught.includes(f.name);
+    if (isNew){ caught.push(f.name); save(); renderDex(); }
+    $('catchTitle').textContent = (f.tier === 'r' ? '★ 대박 조과 · ' : '오늘의 조과 · ') + f.name + '!' + (isNew ? '  NEW' : '');
+    fillImg(box, f.img, f.name);
+    $('catchText').textContent = `"${f.note}"`;
+  }
+  const btn = $('catchBtn');
+  if (!store.complete && caught.length >= TOTAL_FISH){
+    btn.textContent = '조과 노트 덮기';
+    btn.onclick = () => { store.complete = true; save(); play('complete', openMap); };
+  } else if (!store.ending && PORTS.every(p => visited.includes(p.id))){
+    btn.textContent = '오늘 밤, 선실로';
+    btn.onclick = () => { store.ending = true; save(); play('ending', openMap); };
+  } else {
+    btn.textContent = '다른 항구로';
+    btn.onclick = openMap;
+  }
+  showLayer('layerCatch');
+}
+
+/* 도감 */
+let dexTab = 'jumunjin';
+function renderDex(){
+  const tabs = $('dexTabs'); tabs.innerHTML = '';
+  PORTS.forEach(pt => {
+    const t = document.createElement('button');
+    t.className = 'dex-tab' + (pt.id === dexTab ? ' on' : '');
+    t.innerHTML = `${pt.name.split(' · ')[1]} <small>${portCount(pt.id)}/${FISH[pt.id].length}</small>`;
+    t.onclick = () => { dexTab = pt.id; renderDex(); };
+    tabs.appendChild(t);
+  });
+  $('dexTotal').textContent = `전체 ${caught.length} / ${TOTAL_FISH}`;
+  const dex = $('dex'); dex.innerHTML = '';
+  FISH[dexTab].forEach(f => {
+    const ok = caught.includes(f.name);
+    const card = document.createElement('div');
+    card.className = 'pbox dex-card' + (ok ? '' : ' locked') + (f.tier === 'r' ? ' rare' : '');
+    const img = document.createElement('div'); img.className = 'fish-img';
+    card.appendChild(img); fillImg(img, f.img, ok ? f.name : '???');
+    card.insertAdjacentHTML('beforeend', ok
+      ? `<b>${f.name}</b><span class="tier t-${f.tier}">${TIER_NAME[f.tier]}</span><br>제철 · ${f.season}`
+      : `<b>???</b><span class="tier t-${f.tier}">${TIER_NAME[f.tier]}</span>`);
+    dex.appendChild(card);
+  });
+}
+
+
+/* 꾸미기: 히어로·푸터 배경, 항해 코스, 프로필 스프라이트 */
+const bgUrl = n => `url("${url(n)}")`;
+$('hero').style.backgroundImage = bgUrl('배경_통영');
+$('foot').style.backgroundImage = bgUrl('배경_선실');
+const DESC = {jumunjin:'집어등 켠 밤바다', taean:'노을 지는 갯벌', yeosu:'불빛 번지는 밤바다', tongyeong:'섬 사이 잔잔한 바다', jeju:'겨울의 거친 바다'};
+PORTS.forEach(pt => {
+  const rep = FISH[pt.id].find(f => f.name === pt.rep);
+  const c = document.createElement('div');
+  c.className = 'pbox port-card';
+  c.innerHTML = `<div class="port-thumb" style='background-image:${bgUrl(BG[pt.id])}'>
+      <img class="fishico" src="${url(rep.img)}" alt="${rep.name}" onerror="this.remove()"></div>
+    <div class="port-info"><b>${pt.name}</b>${DESC[pt.id]}<br><span>${rep.name}</span> 외 ${FISH[pt.id].length - 1}종</div>`;
+  c.onclick = () => { $('novel').scrollIntoView({behavior:'smooth'}); goPort(pt); };
+  $('course').appendChild(c);
+});
+const PROF = [
+  ['base','어이, 동생. 구경 왔냐?'], ['smile','푸하하, 그 얼굴 뭐냐?'], ['tease','오늘 밤 선실 당번은 너다?'],
+  ['annoyed','사람 더 쓰자고? 돈이 없잖아, 임마.'], ['surprised','어, 어! 입질 왔다!'], ['shy','……뭘 빤히 봐. 일이나 해.']
+];
+let profIdx = 0;
+const profImg = document.createElement('img');
+$('profSprite').appendChild(profImg);
+function setProf(){ const [f,t] = PROF[profIdx]; profImg.src = url(SPRITE[f]); $('bubble').textContent = t; }
+profImg.onerror = () => { profImg.style.display = 'none'; };
+$('profSprite').onclick = () => { profIdx = (profIdx + 1) % PROF.length; setProf(); };
+setProf();
+
+drawMap(); renderDex(); setBg('deck');
+</script>
+</body>
+</html>
