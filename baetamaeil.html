@@ -19,7 +19,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  font-family:'Galmuri11','Galmuri9',monospace,sans-serif;
+  font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
   color:var(--ink);
   background:linear-gradient(180deg,#bfe6ff 0%,var(--sky) 38%,var(--sea) 100%);
   min-height:100vh; line-height:1.7; word-break:keep-all;
@@ -204,9 +204,13 @@ footer::before{content:'';position:absolute;inset:0;background:rgba(20,14,10,.55
 footer>*{position:relative}
 @media (max-width:760px){
   .course{grid-template-columns:repeat(2,1fr)}
-  .prof-wrap{grid-template-columns:1fr 120px}
-  .bubble{font-size:11px}
+  .prof-wrap{grid-template-columns:1fr}
+  .prof-wrap>div:last-child{max-width:220px;margin:0 auto;width:100%}
+  .prof-sprite{margin:56px 0 -22px}
+  .prof dl{grid-template-columns:84px 1fr}
+  .bubble{font-size:12px}
 }
+.hero h1,.sec-title,.card h3,.pbtn,.vn-name,.start h3,.dex-total,.tag,.catch h3,.port-list h3,.dex-tab,.dex-card b,.port-info b,.bubble{font-family:'Galmuri11','Galmuri9',monospace}
 .dex-reset{font:inherit;font-size:12px;margin-left:8px;padding:2px 8px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
 .dex-reset:hover{background:var(--sun)}
 </style>
