@@ -225,6 +225,13 @@ footer>*{position:relative}
 .dex-card.secret{outline:3px dashed var(--coral);outline-offset:-8px}
 .t-s{color:#b84fd0;font-weight:bold}
 .dex-card.secret .qmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;color:#7aa6cc;font-family:'Galmuri11',monospace}
+.dex-card.can-memo{cursor:pointer}
+.dex-card.can-memo:hover{transform:translateY(-3px)}
+.memo{position:fixed;inset:0;background:rgba(7,20,50,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.memo.on{display:flex}
+.memo-box{max-width:360px;padding:22px;text-align:center}
+.memo-box p{font-size:15px;margin-bottom:16px}
+.memo-btns{display:flex;gap:12px;justify-content:center}
 </style>
 </head>
 <body>
@@ -338,7 +345,9 @@ footer>*{position:relative}
     <h2 class="sec-title">매일호 조과 도감</h2>
     <div class="dex-head"><div class="dex-tabs" id="dexTabs"></div><div class="dex-total" id="dexTotal"></div></div>
     <div class="dex" id="dex"></div>
-    <p class="dex-note">도트 노벨에서 항구를 돌면 무엇이 잡힐지 모릅니다. 항구마다 10종, 모두 50종. 같은 항구도 다시 갈 수 있어요. 그리고 어느 바다에선가, 하나 더…… <button class="dex-reset" id="dexReset">도감 초기화</button></p>
+    <div class="memo" id="memo"><div class="pbox memo-box"><p id="memoText"></p>
+      <div class="memo-btns"><button class="pbtn" id="memoYes">예</button><button class="pbtn alt" id="memoNo">아니오</button></div></div></div>
+    <p class="dex-note">도트 노벨에서 항구를 돌면 무엇이 잡힐지 모릅니다. 항구마다 10종, 모두 50종. 같은 항구도 다시 갈 수 있어요. 잡은 물고기를 누르면 그날의 기억을 다시 볼 수 있습니다. 그리고 어느 바다에선가, 하나 더…… <button class="dex-reset" id="dexReset">도감 초기화</button></p>
   </div>
 </section>
 
@@ -365,7 +374,8 @@ const BG = {
   jumunjin:'배경_주문진', taean:'배경_태안', yeosu:'배경_여수', tongyeong:'배경_통영', jeju:'배경_제주'
 };
 const SPRITE = {
-  base:'도트_기본', smile:'도트_웃음', tease:'도트_장난', annoyed:'도트_짜증', surprised:'도트_놀람', shy:'도트_부끄러움'
+  base:'도트_기본', smile:'도트_웃음', tease:'도트_장난', annoyed:'도트_짜증', surprised:'도트_놀람', shy:'도트_부끄러움',
+  m_pout:'인어_삐짐.png', m_smile:'인어_웃음.png'
 };
 const BG_COLOR = {
   deck:'linear-gradient(180deg,#9ad8ff,#ffe7b0 60%,#e8e2d6)',
@@ -748,12 +758,12 @@ const FISH = {
  ]
 };
 const JUNK = [{"name": "장화", "img": "꽝_장화", "note": "……장화? 그것도 한 짝? 이걸로 기름값 하라고?"}, {"name": "깡통", "img": "꽝_깡통", "note": "깡통이네. 바다에 이런 거 버린 놈, 잡히기만 해 봐."}];
-const CATCH_LINES = {"오징어": [["surprised", "어, 어! 왔다, 줄 감아! 먹물 조심하고!"], ["tease", "……얼굴에 다 맞았네. 푸흣, 씻겨 줄까? 선실 가서."]], "참가자미": [["base", "바닥에 딱 붙어서 꿈틀대는 느낌이지? 납작한 놈이다."], ["smile", "봐, 눈이 한쪽에 몰려 있지. 세꼬시 각이다."]], "도루묵": [["smile", "어? 줄줄이 묵직한데. 알배기 냄새가 여기까지 난다."], ["tease", "도루묵이네. 너 아까 헛챔질한 거, 말짱 도루묵 될 뻔했다?"]], "노래미": [["base", "바위틈에서 툭 물었어. 이런 놈은 고민을 안 해."], ["smile", "노래미다. 미끼 보자마자 덥석, 순진한 게 누구 닮았네."]], "임연수어": [["base", "이번 건 길쭉하게 당기네. 힘 빼지 말고 천천히."], ["smile", "임연수다! 껍질 구워서 밥 싸 먹으면 오늘 저녁 끝이야."]], "열기": [["surprised", "어라, 한 번에 여러 마리 달렸나? 줄이 줄줄이 무거워!"], ["smile", "빨간 놈들 줄줄이 올라온다. 열기 잔치다, 잔치."]], "청어": [["base", "팔딱거리는 게 가벼운데 빠르다. 놓치지 마."], ["smile", "청어네. 몇 마리 더 잡아서 말리자. 과메기는 내가 책임진다."]], "황어": [["surprised", "어, 이거 민물 냄새 나는 놈인데? 바다에서 웬일이야."], ["smile", "황어다. 주황 줄무늬 봐, 한창 멋 부릴 때네."]], "대구": [["surprised", "잠깐, 이 무게…… 대박이다! 꽉 잡아, 놓치면 죽는다!"], ["smile", "이 입 크기 봐라. 오늘 저녁은 대구탕이다, 내가 끓인다."]], "대문어": [["surprised", "뭐야, 바닥에 걸린 줄 알았는데 움직여! 같이 당겨, 혼자 못 올려!"], ["annoyed", "다리가 팔에 감겼어, 떼 줘, 빨리! ……웃지 말고!"]], "주꾸미": [["smile", "소라 껍데기에 쏙 들어가 있었네. 좁은 데 좋아하는 놈들이라니까."], ["shy", "……누구랑 비슷하다는 소리 아니야. 줄이나 당겨."]], "망둥어": [["annoyed", "또 툭툭거리네. 이 정도면 누군지 안 봐도 알겠다."], ["tease", "망둥어. 눈 튀어나온 거 봐, 너 놀랄 때 표정이랑 똑같아."]], "우럭": [["base", "묵직하게 버티는 거 보니 바닥 놈이다. 꾸준히 감아."], ["smile", "우럭이다! 서해 왔으면 매운탕은 먹고 가야지."]], "숭어": [["surprised", "어, 물 위로 뛰었어! 방금 봤냐?"], ["tease", "숭어네. 성격 급한 거, 딱 너다."]], "붕장어": [["annoyed", "미끌미끌하잖아, 꽉 잡으라고! 갑판에서 기어 다니게 할래?"], ["smile", "붕장어 한 마리면 구이 한 판이다. 잘했어, 임마."]], "갑오징어": [["surprised", "이거 오징어보다 묵직한데…… 잠깐, 고개 돌려!"], ["annoyed", "먹물 또 맞았다. 갑오징어는 양이 두 배라고 했잖아!"]], "광어": [["base", "바닥에서 들러붙듯 버티는 거, 납작이다. 무리하지 말고."], ["smile", "눈이 왼쪽, 광어. 오른쪽이면 가자미. 시험에 나온다?"]], "농어": [["surprised", "대가리 흔든다! 바늘 털려고 하니까 줄 늦추지 마!"], ["smile", "농어다. 여름 농어는 보약이래, 너 먹어."]], "간재미": [["surprised", "잠깐, 바닥이 통째로 들리는 느낌인데…… 대박이다, 천천히!"], ["base", "간재미야. 꼬리 조심하고, 무침은 새콤하게 해 줄게."]], "민어": [["surprised", "이 무게 뭐야, 꾹꾹 누르는데…… 대박 조과다, 놓치지 마!"], ["smile", "민어다! 이거 한 마리면 기름값 걱정 끝이야. 오늘은 선장님이 쏜다."]], "갈치": [["annoyed", "은빛 번쩍하지? 이빨 조심해. 저번에 물려 놓고 징징댄 거 기억하지?"], ["smile", "갈치다. 서서 헤엄치는 놈인데, 올라오니 칼 같지?"]], "볼락": [["base", "톡톡 끌고 가는 게 귀여운 놈이네."], ["smile", "볼락. 눈 큰 거 봐라, 여수 밤바다엔 얘가 있어야지."]], "전갱이": [["smile", "가볍게 툭툭 오는 거 보니 떼로 다니는 놈이다. 연달아 넣어."], ["base", "전갱이네. 회도 되고 튀김도 되고, 효자 생선이다."]], "학꽁치": [["surprised", "어, 수면 위로 미끄러져 간다!"], ["tease", "학꽁치. 주둥이 뾰족한 게 너 삐질 때 입이랑 똑같네."]], "쏨뱅이": [["annoyed", "가시 있으니까 맨손으로 잡지 마. 장갑 껴, 장갑."], ["smile", "쏨뱅이다. 못생겼다고 무시하면 안 돼, 탕 끓이면 국물이 진해."]], "삼치": [["surprised", "확 차고 나간다! 빨라, 드랙 풀리게 둬!"], ["smile", "삼치다! 구워서 소금만 뿌려도 밥 두 공기야."]], "서대": [["base", "바닥에서 납작하게 올라오는 거 보니 또 납작이야."], ["smile", "서대네. 여수 왔으면 서대회 무침은 먹어 줘야지."]], "보리멸": [["base", "모래 바닥 쪽에서 살살 물었어. 예민한 놈이다."], ["smile", "보리멸이다. 이렇게 늘씬한 애 처음 보냐?"]], "감성돔": [["surprised", "잠깐, 이 손맛…… 묵직하게 처박는다! 대박 조과다, 버텨!"], ["smile", "감성돔! 갯바위 꾼들이 평생 노리는 놈을 배 위에서 잡았네."]], "갯장어": [["surprised", "무게가 대박인데 몸부림이 장난 아니야, 이빨 조심해!"], ["smile", "갯장어다. 여름에 샤브샤브 해 먹으면 그날 밤 기운이 넘친다?"]], "쥐치": [["base", "미끼만 쏙쏙 빼먹던 놈 드디어 걸렸다."], ["tease", "쥐치. 입 쪼그만 거 봐라, 뽀뽀해 달라는 것 같지?"]], "고등어": [["surprised", "어, 마구 돌아다닌다! 줄 엉키니까 빨리 감아!"], ["smile", "고등어다. 오늘 밤엔 선실에서 고등어구이 냄새 좀 나겠네."]], "도다리": [["base", "봄 바다에서 납작한 놈이면 뻔하지."], ["smile", "도다리야. 쑥 넣고 도다리쑥국, 통영 봄은 이거야."]], "전어": [["smile", "줄줄이 은빛이다. 집 나간 며느리 들어오는 소리 들리냐?"], ["tease", "전어 구우면 너도 집 나갔다가 들어올걸?"]], "창꼬치": [["surprised", "확 낚아챘다! 이빨 날카로우니까 손 조심!"], ["base", "창꼬치. 바다의 꼬챙이지, 생긴 대로 사납다."]], "용치놀래기": [["smile", "알록달록한 게 올라오네? 예쁜 놈이다."], ["tease", "용치놀래기. 이렇게 화장한 생선도 있다, 놀랐냐?"]], "성대": [["surprised", "어, 이거 끼룩끼룩 울어! 들었냐?"], ["smile", "성대다. 날개 같은 지느러미 펼친 거 봐, 나비 같지?"]], "참복": [["annoyed", "배 부풀리는 거 봐라. 손대지 마, 독 있어."], ["base", "참복이다. 손질은 자격증 있는 데 맡긴다. 우리끼리 먹으면 큰일 나."]], "참돔": [["surprised", "잠깐, 이 손맛…… 크다, 진짜 크다! 놓치면 너 오늘 바다에 던진다!"], ["smile", "봤냐? 이게 선장 실력이다. 오늘 밤엔 선장님이 상 줄게."]], "붉바리": [["surprised", "바위로 처박으려고 한다, 띄워! 대박 조과야, 절대 놓치지 마!"], ["smile", "붉바리…… 이거 시장 가면 부르는 게 값이다. 우리 부자 됐다?"]], "자리돔": [["base", "작은 게 떼로 몰려와서 툭툭. 제주 바다 인사다."], ["smile", "자리돔이네. 물회 말아 먹으면 여름이 다 시원해."]], "한치": [["smile", "가볍게 쭉 당기는 거, 오징어 친척이다."], ["tease", "한치. 다리가 한 치밖에 안 된대서 한치래. 누구 키도 아니고."]], "무늬오징어": [["surprised", "에기 물고 쭉쭉 나간다! 힘 좋다, 이거!"], ["smile", "무늬오징어! 회로 먹으면 달아, 진짜 달아."]], "황놀래기": [["smile", "노란 게 반짝이며 올라오네."], ["base", "황놀래기. 제주 바다는 생선도 색이 화려해."]], "벵에돔": [["surprised", "순간 치고 나간다! 예민한 놈이니까 줄 팽팽하게!"], ["smile", "벵에돔이다. 손맛으로는 이만한 게 없어."]], "독가시치": [["annoyed", "가시에 독 있어. 장갑 벗지 마, 진짜로."], ["base", "독가시치. 냄새는 좀 나도 회는 꽤 고소해."]], "부시리": [["surprised", "확 끌고 간다! 몸 낮추고 버텨, 허리로!"], ["smile", "부시리다! 방어랑 헷갈리면 안 돼, 입 끝 보면 알아."]], "옥돔": [["base", "깊은 데서 올라오는 묵직함이다. 천천히."], ["smile", "옥돔이네. 반 건조해서 구우면 제주 옥돔구이 완성."]], "대방어": [["surprised", "잠깐, 배가 기울 정도인데…… 대박이다, 같이 당겨!"], ["smile", "대방어! 겨울 방어는 기름이 꽉 찼어. 일주일은 웃는다."]], "다금바리": [["surprised", "바닥에서 꿈쩍도 안 해…… 아니, 올라온다! 대박이다, 숨 참고!"], ["shy", "다금바리를…… 우리가? ……야, 오늘은 진짜 너 칭찬해 줄게."]], "장화": [["base", "어? 묵직한데 안 움직이네…… 뭐지?"], ["annoyed", "……장화? 그것도 한 짝? 이걸로 기름값 하라고?"]], "깡통": [["base", "덜컹거리는데. 이건 고기 손맛이 아닌데."], ["annoyed", "깡통이네. 바다에 이런 거 버린 놈, 잡히기만 해 봐."]], "인어": [["surprised", "어? 이 무게 뭐야…… 물고기가 이렇게 줄을 잡아당길 리가 없는데?"], [null, "줄 끝에 매달려 올라온 건 낚싯줄에 칭칭 감긴 채 볼을 잔뜩 부풀린 은발의 인어였다."], ["annoyed", "……야. 뭘 그렇게 넋 놓고 봐. 놔 줘, 당장."], ["shy", "팔면 평생 기름값 걱정 없겠다고? ……됐어, 찝찝해. 너 저런 거 쳐다보는 것도 싫고."]]};
+const CATCH_LINES = {"오징어": [["surprised", "어, 어! 왔다, 줄 감아! 먹물 조심하고!"], ["tease", "……얼굴에 다 맞았네. 푸흣, 씻겨 줄까? 선실 가서."]], "참가자미": [["base", "바닥에 딱 붙어서 꿈틀대는 느낌이지? 납작한 놈이다."], ["smile", "봐, 눈이 한쪽에 몰려 있지. 세꼬시 각이다."]], "도루묵": [["smile", "어? 줄줄이 묵직한데. 알배기 냄새가 여기까지 난다."], ["tease", "도루묵이네. 너 아까 헛챔질한 거, 말짱 도루묵 될 뻔했다?"]], "노래미": [["base", "바위틈에서 툭 물었어. 이런 놈은 고민을 안 해."], ["smile", "노래미다. 미끼 보자마자 덥석, 순진한 게 누구 닮았네."]], "임연수어": [["base", "이번 건 길쭉하게 당기네. 힘 빼지 말고 천천히."], ["smile", "임연수다! 껍질 구워서 밥 싸 먹으면 오늘 저녁 끝이야."]], "열기": [["surprised", "어라, 한 번에 여러 마리 달렸나? 줄이 줄줄이 무거워!"], ["smile", "빨간 놈들 줄줄이 올라온다. 열기 잔치다, 잔치."]], "청어": [["base", "팔딱거리는 게 가벼운데 빠르다. 놓치지 마."], ["smile", "청어네. 몇 마리 더 잡아서 말리자. 과메기는 내가 책임진다."]], "황어": [["surprised", "어, 이거 민물 냄새 나는 놈인데? 바다에서 웬일이야."], ["smile", "황어다. 주황 줄무늬 봐, 한창 멋 부릴 때네."]], "대구": [["surprised", "잠깐, 이 무게…… 대박이다! 꽉 잡아, 놓치면 죽는다!"], ["smile", "이 입 크기 봐라. 오늘 저녁은 대구탕이다, 내가 끓인다."]], "대문어": [["surprised", "뭐야, 바닥에 걸린 줄 알았는데 움직여! 같이 당겨, 혼자 못 올려!"], ["annoyed", "다리가 팔에 감겼어, 떼 줘, 빨리! ……웃지 말고!"]], "주꾸미": [["smile", "소라 껍데기에 쏙 들어가 있었네. 좁은 데 좋아하는 놈들이라니까."], ["shy", "……누구랑 비슷하다는 소리 아니야. 줄이나 당겨."]], "망둥어": [["annoyed", "또 툭툭거리네. 이 정도면 누군지 안 봐도 알겠다."], ["tease", "망둥어. 눈 튀어나온 거 봐, 너 놀랄 때 표정이랑 똑같아."]], "우럭": [["base", "묵직하게 버티는 거 보니 바닥 놈이다. 꾸준히 감아."], ["smile", "우럭이다! 서해 왔으면 매운탕은 먹고 가야지."]], "숭어": [["surprised", "어, 물 위로 뛰었어! 방금 봤냐?"], ["tease", "숭어네. 성격 급한 거, 딱 너다."]], "붕장어": [["annoyed", "미끌미끌하잖아, 꽉 잡으라고! 갑판에서 기어 다니게 할래?"], ["smile", "붕장어 한 마리면 구이 한 판이다. 잘했어, 임마."]], "갑오징어": [["surprised", "이거 오징어보다 묵직한데…… 잠깐, 고개 돌려!"], ["annoyed", "먹물 또 맞았다. 갑오징어는 양이 두 배라고 했잖아!"]], "광어": [["base", "바닥에서 들러붙듯 버티는 거, 납작이다. 무리하지 말고."], ["smile", "눈이 왼쪽, 광어. 오른쪽이면 가자미. 시험에 나온다?"]], "농어": [["surprised", "대가리 흔든다! 바늘 털려고 하니까 줄 늦추지 마!"], ["smile", "농어다. 여름 농어는 보약이래, 너 먹어."]], "간재미": [["surprised", "잠깐, 바닥이 통째로 들리는 느낌인데…… 대박이다, 천천히!"], ["base", "간재미야. 꼬리 조심하고, 무침은 새콤하게 해 줄게."]], "민어": [["surprised", "이 무게 뭐야, 꾹꾹 누르는데…… 대박 조과다, 놓치지 마!"], ["smile", "민어다! 이거 한 마리면 기름값 걱정 끝이야. 오늘은 선장님이 쏜다."]], "갈치": [["annoyed", "은빛 번쩍하지? 이빨 조심해. 저번에 물려 놓고 징징댄 거 기억하지?"], ["smile", "갈치다. 서서 헤엄치는 놈인데, 올라오니 칼 같지?"]], "볼락": [["base", "톡톡 끌고 가는 게 귀여운 놈이네."], ["smile", "볼락. 눈 큰 거 봐라, 여수 밤바다엔 얘가 있어야지."]], "전갱이": [["smile", "가볍게 툭툭 오는 거 보니 떼로 다니는 놈이다. 연달아 넣어."], ["base", "전갱이네. 회도 되고 튀김도 되고, 효자 생선이다."]], "학꽁치": [["surprised", "어, 수면 위로 미끄러져 간다!"], ["tease", "학꽁치. 주둥이 뾰족한 게 너 삐질 때 입이랑 똑같네."]], "쏨뱅이": [["annoyed", "가시 있으니까 맨손으로 잡지 마. 장갑 껴, 장갑."], ["smile", "쏨뱅이다. 못생겼다고 무시하면 안 돼, 탕 끓이면 국물이 진해."]], "삼치": [["surprised", "확 차고 나간다! 빨라, 드랙 풀리게 둬!"], ["smile", "삼치다! 구워서 소금만 뿌려도 밥 두 공기야."]], "서대": [["base", "바닥에서 납작하게 올라오는 거 보니 또 납작이야."], ["smile", "서대네. 여수 왔으면 서대회 무침은 먹어 줘야지."]], "보리멸": [["base", "모래 바닥 쪽에서 살살 물었어. 예민한 놈이다."], ["smile", "보리멸이다. 이렇게 늘씬한 애 처음 보냐?"]], "감성돔": [["surprised", "잠깐, 이 손맛…… 묵직하게 처박는다! 대박 조과다, 버텨!"], ["smile", "감성돔! 갯바위 꾼들이 평생 노리는 놈을 배 위에서 잡았네."]], "갯장어": [["surprised", "무게가 대박인데 몸부림이 장난 아니야, 이빨 조심해!"], ["smile", "갯장어다. 여름에 샤브샤브 해 먹으면 그날 밤 기운이 넘친다?"]], "쥐치": [["base", "미끼만 쏙쏙 빼먹던 놈 드디어 걸렸다."], ["tease", "쥐치. 입 쪼그만 거 봐라, 뽀뽀해 달라는 것 같지?"]], "고등어": [["surprised", "어, 마구 돌아다닌다! 줄 엉키니까 빨리 감아!"], ["smile", "고등어다. 오늘 밤엔 선실에서 고등어구이 냄새 좀 나겠네."]], "도다리": [["base", "봄 바다에서 납작한 놈이면 뻔하지."], ["smile", "도다리야. 쑥 넣고 도다리쑥국, 통영 봄은 이거야."]], "전어": [["smile", "줄줄이 은빛이다. 집 나간 며느리 들어오는 소리 들리냐?"], ["tease", "전어 구우면 너도 집 나갔다가 들어올걸?"]], "창꼬치": [["surprised", "확 낚아챘다! 이빨 날카로우니까 손 조심!"], ["base", "창꼬치. 바다의 꼬챙이지, 생긴 대로 사납다."]], "용치놀래기": [["smile", "알록달록한 게 올라오네? 예쁜 놈이다."], ["tease", "용치놀래기. 이렇게 화장한 생선도 있다, 놀랐냐?"]], "성대": [["surprised", "어, 이거 끼룩끼룩 울어! 들었냐?"], ["smile", "성대다. 날개 같은 지느러미 펼친 거 봐, 나비 같지?"]], "참복": [["annoyed", "배 부풀리는 거 봐라. 손대지 마, 독 있어."], ["base", "참복이다. 손질은 자격증 있는 데 맡긴다. 우리끼리 먹으면 큰일 나."]], "참돔": [["surprised", "잠깐, 이 손맛…… 크다, 진짜 크다! 놓치면 너 오늘 바다에 던진다!"], ["smile", "봤냐? 이게 선장 실력이다. 오늘 밤엔 선장님이 상 줄게."]], "붉바리": [["surprised", "바위로 처박으려고 한다, 띄워! 대박 조과야, 절대 놓치지 마!"], ["smile", "붉바리…… 이거 시장 가면 부르는 게 값이다. 우리 부자 됐다?"]], "자리돔": [["base", "작은 게 떼로 몰려와서 툭툭. 제주 바다 인사다."], ["smile", "자리돔이네. 물회 말아 먹으면 여름이 다 시원해."]], "한치": [["smile", "가볍게 쭉 당기는 거, 오징어 친척이다."], ["tease", "한치. 다리가 한 치밖에 안 된대서 한치래. 누구 키도 아니고."]], "무늬오징어": [["surprised", "에기 물고 쭉쭉 나간다! 힘 좋다, 이거!"], ["smile", "무늬오징어! 회로 먹으면 달아, 진짜 달아."]], "황놀래기": [["smile", "노란 게 반짝이며 올라오네."], ["base", "황놀래기. 제주 바다는 생선도 색이 화려해."]], "벵에돔": [["surprised", "순간 치고 나간다! 예민한 놈이니까 줄 팽팽하게!"], ["smile", "벵에돔이다. 손맛으로는 이만한 게 없어."]], "독가시치": [["annoyed", "가시에 독 있어. 장갑 벗지 마, 진짜로."], ["base", "독가시치. 냄새는 좀 나도 회는 꽤 고소해."]], "부시리": [["surprised", "확 끌고 간다! 몸 낮추고 버텨, 허리로!"], ["smile", "부시리다! 방어랑 헷갈리면 안 돼, 입 끝 보면 알아."]], "옥돔": [["base", "깊은 데서 올라오는 묵직함이다. 천천히."], ["smile", "옥돔이네. 반 건조해서 구우면 제주 옥돔구이 완성."]], "대방어": [["surprised", "잠깐, 배가 기울 정도인데…… 대박이다, 같이 당겨!"], ["smile", "대방어! 겨울 방어는 기름이 꽉 찼어. 일주일은 웃는다."]], "다금바리": [["surprised", "바닥에서 꿈쩍도 안 해…… 아니, 올라온다! 대박이다, 숨 참고!"], ["shy", "다금바리를…… 우리가? ……야, 오늘은 진짜 너 칭찬해 줄게."]], "장화": [["base", "어? 묵직한데 안 움직이네…… 뭐지?"], ["annoyed", "……장화? 그것도 한 짝? 이걸로 기름값 하라고?"]], "깡통": [["base", "덜컹거리는데. 이건 고기 손맛이 아닌데."], ["annoyed", "깡통이네. 바다에 이런 거 버린 놈, 잡히기만 해 봐."]], "인어": [["surprised", "어? 이 무게 뭐야…… 물고기가 이렇게 줄을 잡아당길 리가 없는데?"], [null, "줄 끝에 매달려 올라온 건 낚싯줄에 칭칭 감긴 채 볼을 잔뜩 부풀린 은발의 인어였다."], ["m_pout", "……놔. 당장 풀어. 바다의 공주를 고등어 낚듯이 끌어올려? 안 풀면 이 배 평생 꽝만 나오게 해 줄 거야."], ["annoyed", "꽝 저주는 이미 받고 사는 중이거든? 협박이 안 통하네, 공주님."], ["m_smile", "어머, 그쪽 선원은 보는 눈이 있네? 줄 풀어 주면 진주 하나 줄게. 저 무서운 선장 말고, 너한테만."], ["shy", "……됐어, 풀어 줘. 팔면 평생 기름값 걱정 없겠지만 찝찝해. 너 저런 거 쳐다보는 것도 싫고."], ["m_smile", "흥, 생각보다 착한 선장이네. 다음엔 미끼 말고 꽃이라도 달아 둬. 그럼 또 걸려 줄지도 모르니까."], [null, "인어는 꼬리로 물보라를 한 번 튀기고 깊은 바다로 사라졌다. 젖은 갑판 위엔 동그란 진주 하나가 굴러다녔다."]]};
 const WEIGHT = {c:14, n:7, r:3}, JUNK_WEIGHT = 5;   // 흔함 14%×4, 보통 7%×4, 희귀 3%×2, 꽝 5%×2 = 100
 const TIER_NAME = {c:'흔함', n:'보통', r:'희귀 ★'};
 /* 비밀 조과: 인어 (항구 상관없이 낮은 확률) */
 const MERMAID = {name:'인어', img:'인어.png', chance:1, chanceAfter:3,
-  note:'……방금 그거, 꿈 아니지? 도감엔 적어 둔다. 대신 아무한테도 말하지 마.'};
+  note:'……방금 그거, 꿈 아니지? 진주는 기름값으로 쓴다. 대신 아무한테도 말하지 마.'};
 const TOTAL_FISH = Object.values(FISH).reduce((a,l) => a + l.length, 0);
 
 /* 대사: [표정, 대사]  표정이 null이면 나레이션 */
@@ -847,7 +857,11 @@ function setFace(face){
   sprite.style.opacity = 1;
   if (face === lastFace) return;
   lastFace = face;
-  fillImg(sprite, SPRITE[face], CONFIG.heroine);
+  if (face.startsWith('m_')){
+    sprite.innerHTML = '';
+    tryLoad(SPRITE[face], src => { sprite.innerHTML = `<img src="${src}" alt="인어">`; },
+      () => tryLoad(MERMAID.img, src => { sprite.innerHTML = `<img src="${src}" alt="인어" style="object-fit:contain;object-position:bottom">`; }, () => {}));
+  } else fillImg(sprite, SPRITE[face], CONFIG.heroine);
 }
 function type(text){
   full = text; vnText.textContent = ''; typing = true; vnNext.style.visibility = 'hidden';
@@ -859,7 +873,7 @@ function type(text){
 }
 function showLine(){
   const [face, text] = cur.lines[idx];
-  if (face){ vnName.textContent = H(); vnName.classList.remove('hide'); vnText.classList.remove('nar'); type(`"${text}"`); }
+  if (face){ vnName.textContent = face.startsWith('m_') ? (store.mermaid ? '인어' : '???') : H(); vnName.classList.remove('hide'); vnText.classList.remove('nar'); type(`"${text}"`); }
   else { vnName.classList.add('hide'); vnText.classList.add('nar'); type(text); }
   setFace(face);
 }
@@ -946,8 +960,17 @@ function goPort(pt){
     showCatch(pt, res);
   });
 }
-function showCatch(pt, res){
+function showCatch(pt, res, memory){
   const box = $('catchImg');
+  if (memory){
+    const n = res.mermaid ? '인어' : res.fish.name;
+    $('catchTitle').textContent = '그날의 기억 · ' + n;
+    fillImg(box, res.mermaid ? MERMAID.img : res.fish.img, n);
+    $('catchText').textContent = `"${res.mermaid ? MERMAID.note : res.fish.note}"`;
+    const b = $('catchBtn'); b.textContent = '도감으로 돌아가기';
+    b.onclick = () => { showLayer('layerStart'); document.querySelector('.dex').scrollIntoView({behavior:'smooth', block:'center'}); };
+    showLayer('layerCatch'); return;
+  }
   if (res.mermaid){
     const isNew = !store.mermaid;
     if (isNew){ store.mermaid = true; save(); renderDex(); }
@@ -979,6 +1002,20 @@ function showCatch(pt, res){
   showLayer('layerCatch');
 }
 
+/* 도감: 잡은 기억 다시 보기 */
+let memoTarget = null;
+function askMemory(target){
+  memoTarget = target;
+  $('memoText').textContent = `${target.mermaid ? '인어' : target.fish.name}을(를) 잡았을 때의 기억을 보시겠습니까?`;
+  $('memo').classList.add('on');
+}
+function playMemory(){
+  const t = memoTarget; $('memo').classList.remove('on'); if (!t) return;
+  const key = t.mermaid ? '인어' : t.fish.name;
+  SCRIPTS._mem = {bg: t.port, lines: [[null, '— 그날, 매일호 갑판 위의 기억.']].concat(CATCH_LINES[key] || [])};
+  $('novel').scrollIntoView({behavior:'smooth'});
+  play('_mem', () => showCatch(null, t, true));
+}
 /* 도감 */
 let dexTab = 'jumunjin';
 function renderDex(){
@@ -1001,6 +1038,7 @@ function renderDex(){
     card.insertAdjacentHTML('beforeend', ok
       ? `<b>${f.name}</b><span class="tier t-${f.tier}">${TIER_NAME[f.tier]}</span><br>제철 · ${f.season}`
       : `<b>???</b><span class="tier t-${f.tier}">${TIER_NAME[f.tier]}</span>`);
+    if (ok){ card.classList.add('can-memo'); card.title = '눌러서 기억 보기'; card.onclick = () => askMemory({fish:f, port:dexTab}); }
     dex.appendChild(card);
   });
   // 비밀 칸 (어느 탭에서나)
@@ -1012,6 +1050,7 @@ function renderDex(){
   sc.insertAdjacentHTML('beforeend', ok
     ? `<b>인어</b><span class="tier t-s">비밀</span><br>어딘가의 바다`
     : `<b>???</b><span class="tier t-s">비밀</span>`);
+  if (ok){ sc.classList.add('can-memo'); sc.title = '눌러서 기억 보기'; sc.onclick = () => askMemory({mermaid:true, port:'deck'}); }
   dex.appendChild(sc);
 }
 
@@ -1049,6 +1088,9 @@ document.getElementById('dexReset').onclick = () => {
   try { localStorage.removeItem('baetamaeil_dex2'); } catch(e){}
   location.reload();
 };
+$('memoYes').onclick = playMemory;
+$('memoNo').onclick = () => $('memo').classList.remove('on');
+$('memo').onclick = e => { if (e.target.id === 'memo') $('memo').classList.remove('on'); };
 </script>
 </body>
 </html>
