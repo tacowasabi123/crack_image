@@ -92,7 +92,7 @@ section{padding:34px 0}
   color:rgba(255,255,255,.8);font-size:13px;text-align:center}
 .sprite{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:96%;aspect-ratio:832/1216;
   transition:opacity .25s}
-.sprite img{height:100%;width:100%;object-fit:contain;object-position:bottom;image-rendering:pixelated}
+.sprite img{height:100%;width:100%;object-fit:contain;object-position:bottom}
 .sprite .ph{background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 8px,transparent 8px 16px);
   border:4px dashed rgba(255,255,255,.4);bottom:0;top:auto;height:80%;align-items:center}
 .vn-box{
@@ -202,7 +202,7 @@ footer .btns{justify-content:center;margin-bottom:18px}
 .port-info span{color:var(--coral)}
 .prof-wrap{display:grid;grid-template-columns:1fr 190px;gap:10px;align-items:end}
 .prof-sprite{position:relative;cursor:pointer;margin:40px -14px -22px 0}
-.prof-sprite img{width:100%;display:block;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 rgba(7,42,102,.35))}
+.prof-sprite img{width:100%;display:block;filter:drop-shadow(3px 3px 0 rgba(7,42,102,.35))}
 .bubble{position:absolute;bottom:100%;left:0;right:0;margin-bottom:6px;background:var(--foam);font-size:12px;padding:8px 10px;z-index:2;
   box-shadow:0 -3px 0 0 var(--navy),0 3px 0 0 var(--navy),-3px 0 0 0 var(--navy),3px 0 0 0 var(--navy)}
 .bubble::after{content:'';position:absolute;left:50%;bottom:-11px;width:8px;height:8px;background:var(--foam);
@@ -365,7 +365,8 @@ const CONFIG = {
   heroine: '도여울',
   crackUrl: 'https://share.crack.wrtn.ai/7743yva',          // 크랙 스토리 주소
   imgBase: 'images/배타매일/',  // 깃허브 저장소 기준 이미지 폴더
-  ext: '.webp'
+  ext: '.webp',
+  ver: '2'                 // 이미지를 같은 이름으로 새로 올리면 숫자를 하나 올리세요 (옛날 이미지가 남아 보이는 것 방지)
 };
 
 /* 이미지 이름 (작업표 파일명과 같음) */
@@ -811,11 +812,11 @@ const SCRIPTS = {
 };
 
 /* ===== 이미지 로더 (없으면 자리표시) ===== */
-const url = n => encodeURI(CONFIG.imgBase + n + (/\.(png|webp|jpe?g|gif)$/i.test(n) ? '' : CONFIG.ext));
+const url = n => encodeURI(CONFIG.imgBase + n + (/\.(png|webp|jpe?g|gif)$/i.test(n) ? '' : CONFIG.ext)) + '?v=' + CONFIG.ver;
 function tryLoad(name, ok, fail){
   const im = new Image(); let png = false;
   im.onload = () => ok(im.src);
-  im.onerror = () => { if (!png){ png = true; im.src = encodeURI(CONFIG.imgBase + name + '.png'); } else fail(); };
+  im.onerror = () => { if (!png){ png = true; im.src = encodeURI(CONFIG.imgBase + name + '.png') + '?v=' + CONFIG.ver; } else fail(); };
   im.src = url(name);
 }
 function fillImg(box, name, label){
@@ -828,7 +829,7 @@ function fillImg(box, name, label){
 }
 
 /* ===== 저장 (도감) ===== */
-let store = {caught:[], visited:[], ending:false, complete:false, mermaid:false};
+let store = {caught:[], visited:[], ending:false, complete:false, mermaid:false, counts:{}};
 try { store = Object.assign(store, JSON.parse(localStorage.getItem('baetamaeil_dex2') || '{}')); } catch(e){}
 const caught = store.caught, visited = store.visited;
 function save(){ try { localStorage.setItem('baetamaeil_dex2', JSON.stringify(store)); } catch(e){} }
@@ -944,11 +945,23 @@ function buildPorts(){
   });
 }
 function openMap(){ buildPorts(); showLayer('layerMap'); }
+/* 같은 물고기는 최대 3번까지만 (인어 포함). 항구의 물고기가 전부 3번 차면 그 항구만 초기화 */
+const MAX_SAME = 3;
+const cnt = n => store.counts[n] || 0;
 function roll(pt){
-  if (Math.random() * 100 < (store.complete ? MERMAID.chanceAfter : MERMAID.chance)) return {mermaid:true};
-  let r = Math.random() * 100;
-  for (const f of FISH[pt.id]){ r -= WEIGHT[f.tier]; if (r < 0) return {fish:f}; }
+  if (cnt('인어') < MAX_SAME && Math.random() * 100 < (store.complete ? MERMAID.chanceAfter : MERMAID.chance)) return {mermaid:true};
+  let pool = FISH[pt.id].filter(f => cnt(f.name) < MAX_SAME);
+  if (!pool.length){ FISH[pt.id].forEach(f => delete store.counts[f.name]); save(); pool = FISH[pt.id]; }
+  const total = pool.reduce((a, f) => a + WEIGHT[f.tier], 0) + JUNK_WEIGHT * JUNK.length;
+  let r = Math.random() * total;
+  for (const f of pool){ r -= WEIGHT[f.tier]; if (r < 0) return {fish:f}; }
   return {junk: JUNK[Math.floor(Math.random() * JUNK.length)]};
+}
+function countCatch(name){
+  store.counts[name] = cnt(name) + 1;
+  // 50종 + 인어를 모두 잡았으면 횟수 초기화 (도감은 유지)
+  if (store.mermaid && caught.length >= TOTAL_FISH) store.counts = {};
+  save();
 }
 function goPort(pt){
   const res = roll(pt);                       // 먼저 뽑고
@@ -974,6 +987,7 @@ function showCatch(pt, res, memory){
   if (res.mermaid){
     const isNew = !store.mermaid;
     if (isNew){ store.mermaid = true; save(); renderDex(); }
+    countCatch('인어');
     $('catchTitle').textContent = '★ ??? · 인어?!' + (isNew ? '  NEW' : '');
     fillImg(box, MERMAID.img, '???');
     $('catchText').textContent = `"${MERMAID.note}"`;
@@ -984,6 +998,7 @@ function showCatch(pt, res, memory){
   } else {
     const f = res.fish, isNew = !caught.includes(f.name);
     if (isNew){ caught.push(f.name); save(); renderDex(); }
+    countCatch(f.name);
     $('catchTitle').textContent = (f.tier === 'r' ? '★ 대박 조과 · ' : '오늘의 조과 · ') + f.name + '!' + (isNew ? '  NEW' : '');
     fillImg(box, f.img, f.name);
     $('catchText').textContent = `"${f.note}"`;
