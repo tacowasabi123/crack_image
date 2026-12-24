@@ -45,18 +45,28 @@ img{display:block;max-width:100%}
 @keyframes glow{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
 
 .hero-art{display:none}
+.hero-more{display:none}
 @media (min-width:900px){
-  .hero{--aw:calc(min(100svh,1216px) * .684);background:none;display:grid;place-items:center;justify-content:center;min-height:100svh}
-  .hero::after{display:none}
-  .hero-art,.hero-text{grid-area:1/1;width:var(--aw);height:min(100svh,1216px)}
-  .hero-art{display:block;
-    background:url("images/littleprince/cover_bg.webp") center/cover no-repeat;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
-            mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-  .hero-text{text-align:left;padding:calc(var(--aw) * .085) 0 0 calc(var(--aw) * .35)}
-  .hero h1{font-size:calc(var(--aw) * .115)}
-  .hero h1 span{padding-left:0;text-align:right;padding-right:calc(var(--aw) * .1)}
+  .hero{background:url("images/littleprince/hero_wide.webp") left bottom/cover no-repeat;
+    display:flex;justify-content:flex-end;align-items:center;min-height:calc(100svh - 65px)}
+  .hero::after{height:18%}
+  .hero-art{display:none}
+  .hero-text{text-align:left;width:min(46vw,560px);margin-right:clamp(40px,8vw,170px);padding:0 0 8svh}
+  .hero h1{font-size:clamp(64px,6.4vw,108px)}
+  .hero h1 span{padding-left:1.7em}
+  .hero-text::before{content:"";position:absolute;z-index:-1;inset:-14% -22% -6% -22%;background:radial-gradient(closest-side,#0e1438cc,#0e143899 55%,transparent)}
+  .hero-more{display:block;margin-top:30px}
+  .hero-more p{margin:0;font-size:18px;color:var(--cream);text-shadow:0 1px 6px #0a0f28}
+  .hero-orbs{display:grid;grid-template-columns:repeat(5,58px);gap:12px;margin-top:30px}
+  .hero-orbs a{display:block;width:58px;height:58px;border-radius:50%;overflow:hidden;
+    box-shadow:0 0 0 1.5px #f5e9cc66,0 0 18px #ffbe6e33;transition:transform .2s,box-shadow .2s}
+  .hero-orbs a:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--amber),0 0 22px #ffbe6e77}
+  .hero-orbs img{width:100%;height:100%;object-fit:cover}
+  .hero-go{display:inline-flex;align-items:center;min-height:48px;margin-top:30px;padding:0 26px;border-radius:999px;
+    background:var(--amber);color:#2a1c3a;text-decoration:none;font-size:16.5px}
+  .hero-go:hover{background:#ffc078}
 }
+@media (min-width:900px) and (prefers-reduced-motion:reduce){.hero-orbs a{transition:none}}
 /* prose */
 .wrap{max-width:var(--page);margin:0 auto;padding:0 22px}
 .story{max-width:34em;margin:clamp(64px,10vw,120px) auto 0;padding-bottom:clamp(80px,12vw,140px);text-align:center}
@@ -186,6 +196,34 @@ dialog[open]{animation:rise .35s ease-out}
 .route .planet{width:100%}
 .route .planet.home{grid-column:1/-1;justify-self:center;width:min(56%,280px)}
 .rules{margin-top:clamp(40px,6vw,64px)}
+
+/* staged art */
+html{overflow-x:clip}
+.geese{position:fixed;left:0;top:26svh;z-index:5;width:min(62vw,760px);pointer-events:none;will-change:transform,opacity;opacity:0}
+.geese img{width:100%;height:auto;filter:drop-shadow(0 10px 24px #0a0f2888);animation:bob 3.2s ease-in-out infinite alternate}
+@keyframes bob{from{translate:0 -7px}to{translate:0 7px}}
+.depart{margin:0 auto 40px;max-width:860px;border-radius:22px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+.depart img{width:100%;height:auto}
+.story{max-width:none}
+.story h2,.story p{max-width:34em;margin-left:auto;margin-right:auto}
+#v-stars{position:relative}
+#v-stars::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:min(100vw,1100px);translate:-50% 0;
+  background:url("images/littleprince/starpath.webp") center top/cover no-repeat;opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 88%,transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.earth-band{grid-column:1/-1;position:relative;margin:10px 0 4px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #f5e9cc30}
+.earth-band img{width:100%;height:auto}
+.earth-band span{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 14px;text-align:center;color:#fff4de;font-size:17px;
+  background:linear-gradient(180deg,transparent,#0a0f28cc)}
+.start{position:relative;padding:clamp(110px,16vw,190px) 0 clamp(120px,16vw,200px);margin-top:clamp(60px,8vw,100px)}
+.start::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;translate:-50% 0;
+  background:url("images/littleprince/return.webp") center/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000);mask-image:linear-gradient(180deg,transparent,#000 22%,#000)}
+.start p{color:var(--cream);text-shadow:0 1px 8px #0a0f28}
+.start h2{text-shadow:0 0 22px #0a0f28,0 2px 4px #0a0f28}
+@media (prefers-reduced-motion:reduce){.geese{display:none}}
 </style>
 </head>
 <body>
@@ -197,15 +235,21 @@ dialog[open]{animation:rise .35s ease-out}
 </nav>
 
 <div class="view" id="v-intro">
+  <div class="geese" id="geese" aria-hidden="true"><img src="images/littleprince/geese.webp" alt="" width="1390" height="484"></div>
   <header class="hero">
     <div class="hero-art" aria-hidden="true"></div>
     <div class="hero-text">
       <h1>어린왕자의<span>여행</span></h1>
+      <div class="hero-more">
+        <p>별마다 하나씩 비어 있는 것을 채우러 떠나는 여행</p>
+        <div class="hero-orbs"><a href="#stars" aria-label="로제 만나러 가기"><img src="images/littleprince/rose.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="레지나 만나러 가기"><img src="images/littleprince/regina.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="셀린 만나러 가기"><img src="images/littleprince/celine.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="키리 만나러 가기"><img src="images/littleprince/kiri.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="마고 만나러 가기"><img src="images/littleprince/margo.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="루시 만나러 가기"><img src="images/littleprince/lucy.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="엘라 만나러 가기"><img src="images/littleprince/ella.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="뱀 만나러 가기"><img src="images/littleprince/snake.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="여우 만나러 가기"><img src="images/littleprince/fox.webp" alt="" width="720" height="720" loading="lazy"></a><a href="#stars" aria-label="테리 만나러 가기"><img src="images/littleprince/terry.webp" alt="" width="720" height="720" loading="lazy"></a></div>
+        <a class="hero-go" href="#stars">별 지도 보기</a>
+      </div>
     </div>
   </header>
   <main class="wrap">
     <section class="story" aria-labelledby="story-title">
-      <svg class="flock" viewBox="0 0 150 60" aria-hidden="true"><path d="M64 10q6 -9 11 -2q5 -7 11 2"/><path d="M38 26q6 -9 11 -2q5 -7 11 2"/><path d="M90 26q6 -9 11 -2q5 -7 11 2"/><path d="M12 44q6 -9 11 -2q5 -7 11 2"/><path d="M116 44q6 -9 11 -2q5 -7 11 2"/></svg>
+      <figure class="depart"><img src="images/littleprince/depart.webp" alt="유리 덮개 속 장미와 물뿌리개 너머로, 새벽 하늘에 날아오르는 기러기 떼" width="1216" height="832"></figure>
       <h2 id="story-title">오늘은 B612를 떠나는 날이에요</h2>
       <p>집 한 채보다 조금 큰 별 B612의 주인, 어린왕자라 불리는 당신이 처음으로 별 밖으로 여행을 떠나요. 화산은 말끔히 쓸어 두었고, 까다로운 장미와 작별 인사도 마쳤어요. 장미가 끝까지 할 말을 다 하지는 않았지만요.</p>
       <p>철새를 타고 들르게 될 작은 별마다 주민이 한 명씩 살아요. 혼자 명령을 내리는 왕, 박수만 기다리는 스타, 1분마다 가로등을 켜고 끄는 점등인까지.</p>
@@ -322,7 +366,16 @@ function planetBtn(p){
   b.addEventListener("click", () => openCard(p));
   return b;
 }
-people.forEach(p => route.appendChild(planetBtn(p)));
+let earthShown = false;
+people.forEach(p => {
+  if (p.earth && !earthShown){
+    earthShown = true;
+    const band = document.createElement("div"); band.className = "earth-band";
+    band.innerHTML = `<img src="${IMG}earth.webp" alt="별이 쏟아지는 밤의 사막. 돌 우물과 모래에 내려앉은 비행기, 금빛 밀밭이 보인다" width="1536" height="576" loading="lazy"><span>마지막 여행지, 지구</span>`;
+    route.appendChild(band);
+  }
+  route.appendChild(planetBtn(p));
+});
 
 function drawRoute(){
   const box = route.getBoundingClientRect();
@@ -415,6 +468,21 @@ show();
     })(0);
   }
 }
+
+(function(){
+  const g = document.getElementById("geese"); if (!g || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  let tick = false;
+  function place(){
+    tick = false;
+    if (document.getElementById("v-intro").hidden){ g.style.opacity = 0; return; }
+    const h = innerHeight, t = Math.min(1, Math.max(0, (scrollY - h*0.12) / (h*1.05)));
+    const w = g.offsetWidth, x = innerWidth - t * (innerWidth + w);
+    g.style.transform = `translate3d(${x}px,${-t*h*0.14}px,0)`;
+    g.style.opacity = t <= 0 || t >= 1 ? 0 : Math.min(1, t*6, (1-t)*6);
+  }
+  addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(place); } }, {passive:true});
+  addEventListener("resize", place); addEventListener("hashchange", place); place();
+})();
 </script>
 </body>
 </html>
